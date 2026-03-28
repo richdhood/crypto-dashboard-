@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pro Crypto Dashboard</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 10px;
+      display: inline-block;
+      width: 180px;
+      font-size: 18px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      background: #22c55e;
+      color: white;
+      cursor: pointer;
+    }
+    #wallet {
+      margin: 10px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🚀 Pro Crypto Dashboard</h1>
+
+<button onclick="connectWallet()">Connect Wallet</button>
+<button onclick="loadPrices()">🔄 Refresh</button>
+
+<p id="wallet">Not connected</p>
+
+<div id="prices"></div>
+
+<script>
+let userAddress = "";
+
+async function connectWallet() {
+  if (window.ethereum) {
+    const accounts = await ethereum.request({
+      method: 'eth_requestAccounts'
+    });
+    userAddress = accounts[0];
+    document.getElementById("wallet").innerText =
+      "Connected: " + userAddress;
+  } else {
+    alert("Wallet not detected");
+  }
+}
+
+async function loadPrices() {
+  const res = await fetch(
+    "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple&vs_currencies=usd"
+  );
+  const data = await res.json();
+
+  const html = `
+    <div class="card">BTC 💰<br>$${data.bitcoin.usd}</div>
+    <div class="card">ETH ⚡<br>$${data.ethereum.usd}</div>
+    <div class="card">SOL 🚀<br>$${data.solana.usd}</div>
+    <div class="card">BNB 🟡<br>$${data.binancecoin.usd}</div>
+    <div class="card">XRP 💧<br>$${data.ripple.usd}</div>
+  `;
+
+  document.getElementById("prices").innerHTML = html;
+}
+
+// Auto refresh every 10 seconds
+setInterval(loadPrices, 10000);
+
+// Load immediately
+loadPrices();
+</script>
+
+</body>
+</html>
